@@ -42,6 +42,10 @@ import BranchNode from "../nodes/branch.node.component"
 import { getFunctionGroupStore } from "@/lib/registry/functiongroup.registry.lib"
 import { useFlowEditorStore } from "@/lib/stores/floweditor.store.lib"
 import { useStore } from "zustand"
+import { Button } from "../ui/button"
+import { buildGroupGraphFromStores } from "@/lib/graph/generator.graph.lib"
+import { toast } from "sonner"
+import { GraphCycleError } from "@/lib/error/graph.error.lib"
 
 export function FlowEditor() {
   const activeProjectId = useFlowEditorStore(
@@ -335,7 +339,18 @@ function FlowEditorCanvas({
     };
   }, [getViewport, setViewport, screenToFlowPosition]);
 
+  const initializeGeneration = ()=>{
+    try{
+      const Graph = buildGroupGraphFromStores(projectId, groupId);
+    }
+    catch(error){
+      if(error instanceof GraphCycleError){
+        toast.error(error.message)
+      }
+    }
 
+
+  }
   return (
     <div ref={flowRef} className="h-screen w-full">
       <ContextMenu>
@@ -363,7 +378,9 @@ function FlowEditorCanvas({
           >
             <Background variant={BackgroundVariant.Dots} />
             <Controls />
-            <Panel position="bottom-center" />
+            <Panel position="top-right">
+              <Button onClick={initializeGeneration} className="bg-sidebar-primary text-foreground hover:bg-sidebar-primary/60" >Generate</Button>
+            </Panel>
             {/* <Panel position="top-center" className="w-full mt-">
               <TopPanel />
             </Panel> */}
