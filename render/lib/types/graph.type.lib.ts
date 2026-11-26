@@ -41,3 +41,25 @@ export type BuiltGroupGraph = {
   exitNodeIds: string[];
   hasCycle: boolean;
 };
+
+export type IncomingBranchContext = {
+  branchNodeId: string;
+  condition: string;
+  edgeLabel: string | null;
+};
+
+export type ExecutionStep = {
+  stepIndex: number;
+  node: WorkingGraphNode;
+  shouldGenerate: boolean; // false for "branch" nodes, true for "function" nodes
+  upstreamNodeIds: string[];
+  incomingEdges: Edge[];
+  branchContexts: IncomingBranchContext[];
+};
+
+export type ExecutionOrderResult = {
+  orderedNodes: WorkingGraphNode[];
+  steps: ExecutionStep[];
+  entryNodeIds: string[];
+  exitNodeIds: string[];
+};

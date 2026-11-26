@@ -44,6 +44,7 @@ import { useFlowEditorStore } from "@/lib/stores/floweditor.store.lib"
 import { useStore } from "zustand"
 import { Button } from "../ui/button"
 import { buildGroupGraphFromStores } from "@/lib/graph/generator.graph.lib"
+import { computeExecutionOrder } from "@/lib/graph/compute.order.graph.lib"
 import { toast } from "sonner"
 import { GraphCycleError } from "@/lib/error/graph.error.lib"
 
@@ -339,12 +340,21 @@ function FlowEditorCanvas({
     };
   }, [getViewport, setViewport, screenToFlowPosition]);
 
-  const initializeGeneration = ()=>{
-    try{
+  const initializeGeneration = () => {
+    try {
       const Graph = buildGroupGraphFromStores(projectId, groupId);
+      const { steps } = computeExecutionOrder(Graph);
+      for (const step of steps) {
+        if (!step.shouldGenerate) {
+          continue;
+        }
+
+        // Running this loop to skip branch nodes from calling ollama for generation. Only passing function nodes for generation
+      }
+
     }
-    catch(error){
-      if(error instanceof GraphCycleError){
+    catch (error) {
+      if (error instanceof GraphCycleError) {
         toast.error(error.message)
       }
     }
