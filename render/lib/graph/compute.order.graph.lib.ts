@@ -1,11 +1,13 @@
-import type { BuiltGroupGraph, ExecutionOrderResult, ExecutionStep, IncomingBranchContext, WorkingGraphNode } from "@/lib/types/graph.type.lib";
-import { GraphCycleError } from "../error/graph.error.lib";
+import type {
+  BuiltGroupGraph,
+  ExecutionOrderResult,
+  ExecutionStep,
+  IncomingBranchContext,
+  WorkingGraphNode,
+} from "@/lib/types/graph.type.lib";
+import { GraphCycleError } from "@/lib/error/graph.error.lib";
 
 export function computeExecutionOrder(graph: BuiltGroupGraph): ExecutionOrderResult {
-  if (graph.hasCycle) {
-    throw new GraphCycleError();
-  }
-
   const remainingInDegree = new Map<string, number>();
   const readyQueue: WorkingGraphNode[] = [];
 
@@ -36,15 +38,14 @@ export function computeExecutionOrder(graph: BuiltGroupGraph): ExecutionOrderRes
     }
   }
 
-  // Double-check completeness in case graph.hasCycle wasn't set by caller
   if (orderedNodes.length !== graph.nodes.length) {
-    throw new Error("this diagram has a cycle");
+    throw new GraphCycleError();
   }
 
   const steps: ExecutionStep[] = orderedNodes.map((node, index) => {
     const incomingEdges = graph.incomingEdgesByNode.get(node.id) ?? [];
     const upstreamNodeIds = Array.from(
-      new Set(incomingEdges.map((e) => e.source))
+      new Set(incomingEdges.map((edge) => edge.source))
     );
 
     const branchContexts: IncomingBranchContext[] = [];

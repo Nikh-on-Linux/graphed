@@ -12,7 +12,7 @@ import type {
 } from "@/lib/types/graph.type.lib";
 import { getFunctionGroupStore } from "@/lib/registry/functiongroup.registry.lib";
 import { getProjectStore } from "@/lib/registry/project.registry.lib";
-import { GroupNotFoundError, GraphCycleError } from "@/lib/error/graph.error.lib";
+import { GroupNotFoundError } from "@/lib/error/graph.error.lib";
 
 function formatProjectContext(project: Project | null): string {
   if (!project) return "";
@@ -79,7 +79,6 @@ export function buildGroupGraphFromSnapshots(
   const nodes: WorkingGraphNode[] = [];
   const incomingEdgesByNode = new Map<string, Edge[]>();
   const outgoingEdgesByNode = new Map<string, Edge[]>();
-  const remainingInDegree = new Map<string, number>();
 
   for (const rawNode of group.nodes) {
     const gNode = normalizeNode(rawNode);
@@ -87,7 +86,6 @@ export function buildGroupGraphFromSnapshots(
     nodes.push(gNode);
     incomingEdgesByNode.set(gNode.id, []);
     outgoingEdgesByNode.set(gNode.id, []);
-    remainingInDegree.set(gNode.id, 0);
   }
 
   // Only keep edges connecting two nodes inside this function group
@@ -106,47 +104,15 @@ export function buildGroupGraphFromSnapshots(
     targetNode.incomingEdges.push(edge);
     targetNode.inDegree += 1;
     incomingEdgesByNode.get(edge.target)!.push(edge);
-
-    remainingInDegree.set(
-      edge.target,
-      (remainingInDegree.get(edge.target) ?? 0) + 1
-    );
   }
 
-  const queue: WorkingGraphNode[] = [];
-  const entryNodeIds: string[] = [];
-
-  for (const gNode of nodes) {
-    if (gNode.inDegree === 0) {
-      entryNodeIds.push(gNode.id);
-      queue.push(gNode);
-    }
-  }
+  const entryNodeIds = nodes
+    .filter((gNode) => gNode.inDegree === 0)
+    .map((gNode) => gNode.id);
 
   const exitNodeIds = nodes
     .filter((gNode) => gNode.outDegree === 0)
     .map((gNode) => gNode.id);
-
-  const orderedNodes: WorkingGraphNode[] = [];
-
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    orderedNodes.push(current);
-
-    for (const outEdge of current.outgoingEdges) {
-      const targetNode = nodesById.get(outEdge.target);
-      if (!targetNode) continue;
-
-      const nextDeg = (remainingInDegree.get(targetNode.id) ?? 0) - 1;
-      remainingInDegree.set(targetNode.id, nextDeg);
-
-      if (nextDeg === 0) {
-        queue.push(targetNode);
-      }
-    }
-  }
-
-  const hasCycle = orderedNodes.length !== nodes.length;
 
   return {
     projectId,
@@ -157,13 +123,11 @@ export function buildGroupGraphFromSnapshots(
     targetFile: resolveTargetFile(group),
     nodesById,
     nodes,
-    orderedNodes,
     edges: validEdges,
     incomingEdgesByNode,
     outgoingEdgesByNode,
     entryNodeIds,
     exitNodeIds,
-    hasCycle,
   };
 }
 
@@ -178,16 +142,5 @@ export function buildGroupGraphFromStores(
     throw new GroupNotFoundError(groupId);
   }
 
-  const graph = buildGroupGraphFromSnapshots(
-    projectId,
-    groupId,
-    project,
-    group
-  );
-
-  if (graph.hasCycle) {
-    throw new GraphCycleError();
-  }
-
-  return graph;
+  return buildGroupGraphFromSnapshots(projectId, groupId, project, group);
 }

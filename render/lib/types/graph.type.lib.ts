@@ -33,13 +33,11 @@ export type BuiltGroupGraph = {
   targetFile: string;
   nodesById: Map<string, WorkingGraphNode>;
   nodes: WorkingGraphNode[];
-  orderedNodes: WorkingGraphNode[];
   edges: Edge[];
   incomingEdgesByNode: Map<string, Edge[]>;
   outgoingEdgesByNode: Map<string, Edge[]>;
   entryNodeIds: string[];
   exitNodeIds: string[];
-  hasCycle: boolean;
 };
 
 export type IncomingBranchContext = {
