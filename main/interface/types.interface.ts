@@ -27,7 +27,7 @@ export type FailedNodeSummary = {
 };
 
 export type ExecutionAcknowledgement = {
-  acknowledged: true;
+  acknowledged: boolean;
   ok: boolean;
   groupId?: string;
   groupName: string;
