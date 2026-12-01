@@ -61,3 +61,30 @@ export type ExecutionOrderResult = {
   entryNodeIds: string[];
   exitNodeIds: string[];
 };
+
+export type GenerationContextPayload = {
+  projectContext: string;
+  groupName: string;
+  groupId: string;
+  groupContext: string;
+  targetFile?: string;
+};
+
+export type GenerateGroupRequest = GenerationContextPayload & {
+  executionOrder: ExecutionOrderResult;
+  options?: GenerationOptions
+};
+
+export type GenerationProgressEvent =
+  | { type: "step-start"; stepIndex: number; nodeId: string; label: string }
+  | { type: "prompt-ready"; nodeId: string; prompt: string }
+  | { type: "retry"; nodeId: string; attempt: number; reason: string }
+  | { type: "node-done"; nodeId: string; code: string }
+  | { type: "node-error"; nodeId: string; error: string }
+  | { type: "run-complete"; generatedByNodeId: Record<string, string> };
+
+export type GenerationOptions = {
+  maxRetries?: number; // e.g. 2 or 3
+  model?: string; // optional override; Ollama adapter owns default
+  stopOnNodeFailure?: boolean; // default false: continue remaining nodes and report all failures
+};

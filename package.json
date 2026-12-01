@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev:renderer": "cd renderer && next dev",
     "dev:main": "tsc -p main -w",
-    "dev:electron": "wait-on http://localhost:3000 && nodemon --watch main/dist --exec \"electron main/dist/main.js\"",
+    "dev:electron": "wait-on http://localhost:3000 && nodemon --watch main/dist --exec \"electron main/dist/main/main.js\"",
     "dev": "concurrently \"npm:dev:renderer\" \"npm:dev:main\" \"npm:dev:electron\"",
     "build:renderer": "cd renderer && next build",
     "build:main": "tsc -p main",

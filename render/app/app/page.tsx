@@ -5,11 +5,18 @@ import ComponentContextBar from '@/components/blocks/component.context.block.com
 import { useEffect } from 'react';
 import { useActiveProjectStore } from '@/lib/stores/activeproject.store.lib';
 import { getProjectStore } from '@/lib/registry/project.registry.lib';
+import type {
+  ExecutionAcknowledgement,
+  ProgressStatusEvent,
+} from "../../../main/interface/types.interface";
+import type { GenerateGroupRequest } from "../../../render/lib/types/graph.type.lib"
 declare global {
     interface Window {
         electronAPI: {
-            setProjectTitle: (projectName: string) => void
-        }
+            setProjectTitle: (projectName: string) => void;
+            onProgressStatus: (listener: (event: ProgressStatusEvent) => void) => () => void;
+            executePayload: (payload: GenerateGroupRequest) => Promise<ExecutionAcknowledgement>;
+        },
     }
 }
 function App() {

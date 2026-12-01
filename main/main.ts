@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipcMain} from 'electron';
+import { registerGenerationIpc } from './ipc/generation.ipc';
 import path from 'path';
 
 const isDev = process.env.NODE_ENV !== 'production';
@@ -35,4 +36,11 @@ ipcMain.on("project:set-title", (event, projectName: string) => {
   if (!window) return
 
   window.setTitle(`${projectName} - graphed`)
+})
+
+registerGenerationIpc(async ({step})=>{
+    return{
+        code: `placehoder for ${step.node.label}`,
+        attempts: 1
+    }
 })

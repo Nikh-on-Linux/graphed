@@ -47,6 +47,7 @@ import { buildGroupGraphFromStores } from "@/lib/graph/generator.graph.lib"
 import { computeExecutionOrder } from "@/lib/graph/compute.order.graph.lib"
 import { toast } from "sonner"
 import { GraphCycleError } from "@/lib/error/graph.error.lib"
+import { GenerateGroupRequest, GenerationContextPayload } from "@/lib/types/graph.type.lib"
 
 export function FlowEditor() {
   const activeProjectId = useFlowEditorStore(
@@ -340,23 +341,34 @@ function FlowEditorCanvas({
     };
   }, [getViewport, setViewport, screenToFlowPosition]);
 
-  const initializeGeneration = () => {
+  const initializeGeneration = async() => {
+    const unsubscribe = window.electronAPI.onProgressStatus((event) => {
+      console.log("[Graphed Progress]", event);
+    });
     try {
       const Graph = buildGroupGraphFromStores(projectId, groupId);
-      const { steps } = computeExecutionOrder(Graph);
-      for (const step of steps) {
-        if (!step.shouldGenerate) {
-          continue;
-        }
 
-        // Running this loop to skip branch nodes from calling ollama for generation. Only passing function nodes for generation
+      const generationPayload: GenerateGroupRequest = {
+        projectContext: Graph.projectContext,
+        groupName: Graph.groupName,
+        groupId: Graph.groupId,
+        groupContext: Graph.groupContext,
+        executionOrder: computeExecutionOrder(Graph)
       }
+
+
+      const ack = await window.electronAPI.executePayload(generationPayload);
+
+    console.log("[Graphed Ack]", ack);
 
     }
     catch (error) {
       if (error instanceof GraphCycleError) {
         toast.error(error.message)
       }
+    }
+    finally{
+      unsubscribe()
     }
 
 

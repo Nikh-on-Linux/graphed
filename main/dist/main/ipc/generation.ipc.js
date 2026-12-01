@@ -1,0 +1,167 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.registerGenerationIpc = registerGenerationIpc;
+const electron_1 = require("electron");
+const types_interface_1 = require("../interface/types.interface");
+function sendProgress(event, progress) {
+    const win = electron_1.BrowserWindow.fromWebContents(event.sender);
+    if (!win || win.isDestroyed() || event.sender.isDestroyed()) {
+        return;
+    }
+    event.sender.send(types_interface_1.GRAPHED_CHANNELS.progressStatus, progress);
+}
+function validatePayload(payload) {
+    if (!payload || typeof payload !== "object")
+        return false;
+    const candidate = payload;
+    return (typeof candidate.projectContext === "string" &&
+        typeof candidate.groupName === "string" &&
+        typeof candidate.groupContext === "string" &&
+        !!candidate.executionOrder &&
+        Array.isArray(candidate.executionOrder.steps));
+}
+function registerGenerationIpc(executeStep) {
+    electron_1.ipcMain.removeHandler(types_interface_1.GRAPHED_CHANNELS.executePayload);
+    electron_1.ipcMain.handle(types_interface_1.GRAPHED_CHANNELS.executePayload, async (event, rawPayload) => {
+        if (!validatePayload(rawPayload)) {
+            return {
+                acknowledged: true,
+                ok: false,
+                groupName: rawPayload?.groupName ?? "unknown",
+                generatedByNodeId: {},
+                outcomes: [],
+                failedNodes: [],
+                batchError: "Invalid ExecutionPayload: expected projectContext, groupName, groupContext, and executionOrder.steps.",
+            };
+        }
+        const payload = rawPayload;
+        const steps = payload.executionOrder.steps;
+        const generatedByNodeId = {};
+        const outcomes = [];
+        const failedNodes = [];
+        sendProgress(event, {
+            type: "run-started",
+            groupName: payload.groupName,
+            totalSteps: steps.length,
+        });
+        for (const step of steps) {
+            const node = step.node;
+            sendProgress(event, {
+                type: "step-started",
+                stepIndex: step.stepIndex,
+                totalSteps: steps.length,
+                nodeId: node.id,
+                label: node.label,
+                shouldGenerate: step.shouldGenerate,
+            });
+            if (!step.shouldGenerate) {
+                sendProgress(event, {
+                    type: "step-skipped",
+                    stepIndex: step.stepIndex,
+                    nodeId: node.id,
+                    label: node.label,
+                    reason: node.type === "branch" ? "branch-node" : "disabled",
+                });
+                outcomes.push({
+                    stepIndex: step.stepIndex,
+                    nodeId: node.id,
+                    nodeType: node.type,
+                    label: node.label,
+                    status: "skipped",
+                    attempts: 0,
+                });
+                continue;
+            }
+            try {
+                const result = await executeStep({
+                    payload,
+                    step,
+                    generatedByNodeId,
+                    emitProgress: (progressEvent) => sendProgress(event, progressEvent),
+                });
+                generatedByNodeId[node.id] = result.code;
+                outcomes.push({
+                    stepIndex: step.stepIndex,
+                    nodeId: node.id,
+                    nodeType: node.type,
+                    label: node.label,
+                    status: "generated",
+                    code: result.code,
+                    attempts: result.attempts,
+                });
+                sendProgress(event, {
+                    type: "step-completed",
+                    stepIndex: step.stepIndex,
+                    nodeId: node.id,
+                    label: node.label,
+                    code: result.code,
+                    attempts: result.attempts,
+                });
+            }
+            catch (err) {
+                const message = err instanceof Error ? err.message : String(err ?? "Unknown error");
+                const attempts = payload.options?.maxRetries
+                    ? payload.options.maxRetries + 1
+                    : 1;
+                outcomes.push({
+                    stepIndex: step.stepIndex,
+                    nodeId: node.id,
+                    nodeType: node.type,
+                    label: node.label,
+                    status: "failed",
+                    attempts,
+                    error: message,
+                });
+                failedNodes.push({
+                    stepIndex: step.stepIndex,
+                    nodeId: node.id,
+                    label: node.label,
+                    attempts,
+                    error: message,
+                });
+                sendProgress(event, {
+                    type: "step-failed",
+                    stepIndex: step.stepIndex,
+                    nodeId: node.id,
+                    label: node.label,
+                    attempts,
+                    error: message,
+                });
+                if (payload.options?.stopOnNodeFailure) {
+                    sendProgress(event, {
+                        type: "run-finished",
+                        ok: false,
+                        failedCount: failedNodes.length,
+                        generatedCount: Object.keys(generatedByNodeId).length,
+                    });
+                    return {
+                        acknowledged: true,
+                        ok: false,
+                        groupId: payload.groupId,
+                        groupName: payload.groupName,
+                        generatedByNodeId,
+                        outcomes,
+                        failedNodes,
+                        batchError: `Stopped after node "${node.label}" (${node.id}) failed: ${message}`,
+                    };
+                }
+            }
+        }
+        const ok = failedNodes.length === 0;
+        sendProgress(event, {
+            type: "run-finished",
+            ok,
+            failedCount: failedNodes.length,
+            generatedCount: Object.keys(generatedByNodeId).length,
+        });
+        return {
+            acknowledged: true,
+            ok,
+            groupId: payload.groupId,
+            groupName: payload.groupName,
+            generatedByNodeId,
+            outcomes,
+            failedNodes,
+        };
+    });
+}
