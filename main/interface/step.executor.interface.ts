@@ -1,6 +1,7 @@
 import { resolveNodeContext } from "./context.resolver.interface";
 import { renderNodePrompt } from "./prompt.renderer.interface";
 import type { StepExecutor } from "./types.interface";
+import { createOllamaGenerator } from "./ollama.adapter";
 
 export const executeGenerationStep: StepExecutor = async ({
   payload,
@@ -21,8 +22,13 @@ export const executeGenerationStep: StepExecutor = async ({
     prompt,
   } as never);
 
+  const adapater = createOllamaGenerator({model:"gpt-oss:20b"});
+
+  const code = await adapater(prompt);
+  console.log(code);
+
   return {
-    code: `// Placeholder for ${step.node.label}\n/*\n${prompt}\n*/`,
+    code,
     attempts: 1,
   };
 };
