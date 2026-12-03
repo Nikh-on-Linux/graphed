@@ -31,7 +31,7 @@ function registerGenerationIpc(executeStep) {
                 generatedByNodeId: {},
                 outcomes: [],
                 failedNodes: [],
-                batchError: "Invalid ExecutionPayload: expected projectContext, groupName, groupContext, and executionOrder.steps.",
+                batchError: "Invalid GenerateGroupRequest: expected projectContext, groupName, groupContext, and executionOrder.steps.",
             };
         }
         const payload = rawPayload;

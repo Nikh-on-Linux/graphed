@@ -1,4 +1,4 @@
-import type { ExecutionOrderResult, WorkingGraphNode, GenerateGroupRequest } from "../../render/lib/types/graph.type.lib";
+import type { ExecutionOrderResult, WorkingGraphNode, GenerateGroupRequest, IncomingBranchContext, PortSpec } from "../../render/lib/types/graph.type.lib";
 
 export const GRAPHED_CHANNELS = {
   executePayload: "graphed:execute-payload",
@@ -101,3 +101,33 @@ export type StepExecutor = (params: {
   generatedByNodeId: Record<string, string>;
   emitProgress: (event: ProgressStatusEvent) => void;
 }) => Promise<{ code: string; attempts: number }>;
+
+export type LinkedNodeContext = {
+  nodeId: string;
+  label: string;
+  type: WorkingGraphNode["type"];
+  description: string;
+  inputs: PortSpec[];
+  outputs: PortSpec[];
+  edgeLabel?: string;
+  condition?: string;
+  generatedCode?: string;
+};
+
+export type ResolvedNodeContext = {
+  projectContext: string;
+  groupName: string;
+  groupContext: string;
+  targetFile?: string;
+  currentNode: {
+    id: string;
+    label: string;
+    type: WorkingGraphNode["type"];
+    description: string;
+    inputs: PortSpec[];
+    outputs: PortSpec[];
+  };
+  parentNodes: LinkedNodeContext[];
+  childNodes: LinkedNodeContext[];
+  branchContexts: IncomingBranchContext[];
+};

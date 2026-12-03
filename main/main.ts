@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain} from 'electron';
 import { registerGenerationIpc } from './ipc/generation.ipc';
+import { executeGenerationStep } from './interface/step.executor.interface';
 import path from 'path';
 
 const isDev = process.env.NODE_ENV !== 'production';
@@ -24,7 +25,9 @@ function createWindow() {
     }
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(createWindow).then(()=>{
+    registerGenerationIpc(executeGenerationStep)
+})
 
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
@@ -36,11 +39,4 @@ ipcMain.on("project:set-title", (event, projectName: string) => {
   if (!window) return
 
   window.setTitle(`${projectName} - graphed`)
-})
-
-registerGenerationIpc(async ({step})=>{
-    return{
-        code: `placehoder for ${step.node.label}`,
-        attempts: 1
-    }
 })
