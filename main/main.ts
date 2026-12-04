@@ -25,9 +25,23 @@ function createWindow() {
     }
 }
 
-app.whenReady().then(createWindow).then(()=>{
-    registerGenerationIpc(executeGenerationStep)
-})
+ app.whenReady().then(createWindow).then(()=>{
+     registerGenerationIpc(executeGenerationStep)
+     // Handle metadata write requests from renderer
+     ipcMain.handle("graphed:write-metadata", async (_event, fileName: string, content: string) => {
+       try {
+         const fs = await import('fs');
+         const path = await import('path');
+         const projectRoot = process.cwd();
+         const filePath = path.join(projectRoot, fileName);
+         await fs.promises.writeFile(filePath, content, { encoding: 'utf-8' });
+         return { success: true, path: filePath };
+       } catch (err) {
+         console.error("Error writing metadata", err);
+         return { success: false, error: err?.message || err };
+       }
+     });
+ })
 
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();

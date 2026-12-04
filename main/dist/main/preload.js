@@ -6,6 +6,8 @@ electron_1.contextBridge.exposeInMainWorld("electronAPI", {
         electron_1.ipcRenderer.send("project:set-title", projectName);
     },
     executePayload: (payload) => electron_1.ipcRenderer.invoke("graphed:execute-payload", payload),
+    // New method to delegate file writing to the main process
+    writeMetadata: (fileName, content) => electron_1.ipcRenderer.invoke("graphed:write-metadata", fileName, content),
     // 2. Progress & Status (main -> renderer push)
     onProgressStatus: (listener) => {
         const handler = (_ipcEvent, data) => {

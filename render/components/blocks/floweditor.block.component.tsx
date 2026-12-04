@@ -22,6 +22,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Add01FreeIcons,
+  ArrowDown03Icon,
   ComponentIcon,
   FunctionSquareIcon,
   WorkflowSquare07Icon,
@@ -39,9 +40,12 @@ import {
 } from "@/components/ui/context-menu"
 import FunctionNode from "../nodes/function.node.component"
 import BranchNode from "../nodes/branch.node.component"
-import { getFunctionGroupStore } from "@/lib/registry/functiongroup.registry.lib"
-import { useFlowEditorStore } from "@/lib/stores/floweditor.store.lib"
-import { useStore } from "zustand"
+import { getFunctionGroupStore } from "@/lib/registry/functiongroup.registry.lib";
+import { getProjectStore } from "@/lib/registry/project.registry.lib";
+import { useFlowEditorStore } from "@/lib/stores/floweditor.store.lib";
+import { useStore } from "zustand";
+  // Removed Node fs imports – file system access is now handled in the main process
+  // via the exposed electronAPI to avoid bundling Node modules in the renderer.
 import { Button } from "../ui/button"
 import { buildGroupGraphFromStores } from "@/lib/graph/generator.graph.lib"
 import { computeExecutionOrder } from "@/lib/graph/compute.order.graph.lib"
@@ -373,6 +377,53 @@ function FlowEditorCanvas({
 
 
   }
+
+  const saveProject = async (metadata: any) => {
+    if (!metadata) {
+      console.warn("saveProject called without metadata");
+      return;
+    }
+    // Persist the metadata as a JSON file in the project root
+       try {
+         // Delegate file writing to the main process via electronAPI
+         const result = await window.electronAPI.writeMetadata(
+           "metadata.json",
+           JSON.stringify(metadata, null, 2)
+         );
+         console.log("Metadata write result:", result);
+       } catch (err) {
+         console.error("Failed to write metadata file via electronAPI", err);
+         toast.error("Failed to save file")
+       }
+    // Also log for debugging
+    toast.success("File Save successfully")
+  };
+
+  // New helper to pull metadata from zustand stores and hand it to saveProject
+  const saveMetadata = async () => {
+    if (!projectId) {
+      console.warn("storeMetadata called without active project");
+      return;
+    }
+    const projectStore = getProjectStore(projectId);
+    const projectState = projectStore.getState();
+    const project = projectState.project;
+    if (!project) {
+      console.warn("storeMetadata called but project data is missing");
+      return;
+    }
+    const functionGroups = project.functionGroupIds?.map((id: string) => {
+      const fnStore = getFunctionGroupStore(projectId, id);
+      return fnStore.getState().group;
+    }) ?? [];
+    const metadata = {
+      project,
+      functionGroups,
+    };
+    await saveProject(metadata);
+
+  };
+
   return (
     <div ref={flowRef} className="h-screen w-full">
       <ContextMenu>
@@ -400,7 +451,10 @@ function FlowEditorCanvas({
           >
             <Background variant={BackgroundVariant.Dots} />
             <Controls />
-            <Panel position="top-right">
+            <Panel position="top-right" className="flex flex-row items-center justify-center gap-3">
+              <Button variant={"outline"} onClick={saveMetadata} >
+                <HugeiconsIcon icon={ArrowDown03Icon} strokeWidth={2.5} />
+              </Button>
               <Button onClick={initializeGeneration} className="bg-sidebar-primary text-foreground hover:bg-sidebar-primary/60" >Generate</Button>
             </Panel>
             {/* <Panel position="top-center" className="w-full mt-">

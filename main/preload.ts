@@ -7,6 +7,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   
   executePayload: (payload: unknown) =>
     ipcRenderer.invoke("graphed:execute-payload", payload),
+  // New method to delegate file writing to the main process
+  writeMetadata: (fileName: string, content: string) =>
+    ipcRenderer.invoke("graphed:write-metadata", fileName, content),
 
   // 2. Progress & Status (main -> renderer push)
   onProgressStatus: (listener: (event: unknown) => void) => {

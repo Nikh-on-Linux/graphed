@@ -16,6 +16,7 @@ declare global {
             setProjectTitle: (projectName: string) => void;
             onProgressStatus: (listener: (event: ProgressStatusEvent) => void) => () => void;
             executePayload: (payload: GenerateGroupRequest) => Promise<ExecutionAcknowledgement>;
+            writeMetadata: (filename: string,callback:any) => void;
         },
     }
 }

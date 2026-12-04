@@ -1,0 +1,310 @@
+{
+  "project": {
+    "id": "1e5b7fe8-dd7b-4d13-90a6-eecd943235d3",
+    "name": "testproject",
+    "description": "This is a project in which we provide the directory information and structure to the user. This is a c++ project",
+    "functionGroupIds": [
+      "45e2e404-1228-49e6-92eb-5f7c9e16916a"
+    ],
+    "createdAt": 1796293896109,
+    "updatedAt": 1796293908883
+  },
+  "functionGroups": [
+    {
+      "id": "45e2e404-1228-49e6-92eb-5f7c9e16916a",
+      "name": "scanner",
+      "description": "",
+      "nodes": [
+        {
+          "id": "fn1",
+          "position": {
+            "x": 1565.6557111716456,
+            "y": 39.006635723817624
+          },
+          "type": "functionNode",
+          "data": {
+            "label": "Scanner",
+            "inputs": [
+              {
+                "id": "6ac25f9f-ac89-4219-807f-11dc0734d5d6",
+                "name": "Main Caller",
+                "type": "Function Caller"
+              }
+            ],
+            "outputs": [
+              {
+                "id": "65d96366-a3b3-48d5-87eb-1282bbdb1623",
+                "name": "WorkingDirectory",
+                "type": "String"
+              }
+            ],
+            "description": "Scans the current working directory  and returns the path of the directory for other functions to directly access. \n\nStack Reference: \"Defines FolderInfo {Foldername, FolderPath, Depth} once, and the only stack in the program. Provides Push, Pop, IsEmpty. No other node may create its own stack.\"\nDepthFinder: \"Starts at WorkingDirectory (depth 0). Calls Push for every folder up to depth 2. Returns only ScanOver.\"\nFile Extractor: \"Calls Pop until IsEmpty. For each folder, prints its name indented by its depth, then its files indented one level more. Do not recurse yourself.\"\nCheck ScanOver: add what happens when false.\nEntry node: \"Calls these nodes in this order.\"\nDo not define any struct or helper. Use only the types and functions given to you\n\nOnly use standard headers. Never include another node's file."
+          },
+          "measured": {
+            "width": 240,
+            "height": 95
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "fn3",
+          "position": {
+            "x": 1843.5808901104683,
+            "y": 103.92059185309748
+          },
+          "type": "functionNode",
+          "data": {
+            "label": "DepthFinder",
+            "inputs": [
+              {
+                "id": "99911255-e8f5-41a0-ae06-281d2c644239",
+                "name": "WorkingDirectory",
+                "type": "String"
+              },
+              {
+                "id": "f2db86d5-32eb-47ae-921e-47bd1c6fb6f3",
+                "name": "Stack Reference ",
+                "type": "any"
+              },
+              {
+                "id": "fc419eca-4516-45df-9a91-f6827c917f57",
+                "name": "Main Caller",
+                "type": "Function Caller"
+              }
+            ],
+            "outputs": [
+              {
+                "id": "900ff80a-8f32-4d6d-aa05-fc8eed53ec03",
+                "name": "ScanOver",
+                "type": "Boolean"
+              }
+            ],
+            "description": "Calculates the nested folders upto depth of 2 and keeps them adding into the stack. It keeps on looping until all the folders with the depth are complete. After completion returns a boolean.\nStack Reference: \"Defines FolderInfo {Foldername, FolderPath, Depth} once, and the only stack in the program. Provides Push, Pop, IsEmpty. No other node may create its own stack.\"\nDepthFinder: \"Starts at WorkingDirectory (depth 0). Calls Push for every folder up to depth 2. Returns only ScanOver.\"\nFile Extractor: \"Calls Pop until IsEmpty. For each folder, prints its name indented by its depth, then its files indented one level more. Do not recurse yourself.\"\nCheck ScanOver: add what happens when false.\nEntry node: \"Calls these nodes in this order.\"\nDo not define any struct or helper. Use only the types and functions given to you\n\nOnly use standard headers. Never include another node's file.\n"
+          },
+          "measured": {
+            "width": 240,
+            "height": 135
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "fn4",
+          "position": {
+            "x": 1558.2634903683847,
+            "y": 334.0655956262321
+          },
+          "type": "functionNode",
+          "data": {
+            "label": "Stack Reference",
+            "inputs": [],
+            "outputs": [
+              {
+                "id": "11109e42-2e91-4fb3-8355-ca3b9e20818e",
+                "name": "Stack Reference ",
+                "type": "any"
+              }
+            ],
+            "description": "This is not a function, Instead this is an understanding of the data type stack. This has to only be defined once. The stack data structure should have items in the following format\n{\nFoldername: String,\nFolderPath: String,\nDepth: Integer\n}\nThe inputs in the block are the data entering and the code should handle the push and pop.\nPush(Foldername, FolderPath, Depth)\nPop() and isEmpty() are the methods that are used to perform operations\n\nOnly use standard headers. Never include another node's file."
+          },
+          "measured": {
+            "width": 240,
+            "height": 79
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "fn5",
+          "position": {
+            "x": 2351.733496077195,
+            "y": 283.98464852035085
+          },
+          "type": "functionNode",
+          "data": {
+            "label": "File extractor",
+            "inputs": [
+              {
+                "id": "1ac16829-c389-4ec2-b6e8-1343ac770b3a",
+                "name": "Stack Reference ",
+                "type": "any"
+              }
+            ],
+            "outputs": [
+              {
+                "id": "9c3e203e-edc6-4bfd-8228-9ce1dd73fb49",
+                "name": "",
+                "type": ""
+              }
+            ],
+            "description": "This is a function, and it take the folder and its path and prints all the files present in the directory. The printing format should be in indentation \neg:\nfoldername\n|    foldername\n|    filename\n\nStack Reference: \"Defines FolderInfo {Foldername, FolderPath, Depth} once, and the only stack in the program. Provides Push, Pop, IsEmpty. No other node may create its own stack.\"\nDepthFinder: \"Starts at WorkingDirectory (depth 0). Calls Push for every folder up to depth 2. Returns only ScanOver.\"\nFile Extractor: \"Calls Pop until IsEmpty. For each folder, prints its name indented by its depth, then its files indented one level more. Do not recurse yourself.\"\nCheck ScanOver: add what happens when false.\nEntry node: \"Calls these nodes in this order.\"\nDo not define any struct or helper. Use only the types and functions given to you\nOnly use standard headers. Never include another node's file."
+          },
+          "measured": {
+            "width": 240,
+            "height": 95
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "branch6",
+          "position": {
+            "x": 2112.182430372834,
+            "y": 201.94271381107794
+          },
+          "type": "branchNode",
+          "data": {
+            "label": "Check ScanOver",
+            "inputs": [
+              {
+                "id": "Branch-6-condition",
+                "type": "Boolean",
+                "name": "ScanOver"
+              },
+              {
+                "id": "41120106-3305-4811-842d-0de386362108",
+                "name": "Main Caller",
+                "type": "Function Caller"
+              }
+            ],
+            "outputs": [
+              {
+                "id": "Branch-6-true",
+                "type": "any",
+                "name": "True"
+              },
+              {
+                "id": "Branch-6-false",
+                "type": "any",
+                "name": "False"
+              }
+            ],
+            "description": "This is a branch code, like if-else. Here it will check if the parent function has returned ScanOver as true or false. If true calls the further function\nOnly use standard headers. Never include another node's file."
+          },
+          "measured": {
+            "width": 240,
+            "height": 160
+          },
+          "selected": false,
+          "dragging": false
+        },
+        {
+          "id": "fn6",
+          "position": {
+            "x": 1263.2554113228011,
+            "y": 122.00408522476485
+          },
+          "type": "functionNode",
+          "data": {
+            "label": "Main",
+            "inputs": [],
+            "outputs": [
+              {
+                "id": "Fn-6-oup",
+                "type": "Function Caller",
+                "name": "Scanner"
+              },
+              {
+                "id": "e6b0526c-e417-4e1a-ae98-a7e28bfe140f",
+                "name": "DepthFinder",
+                "type": "Function Caller"
+              },
+              {
+                "id": "1715364c-d674-446e-89c6-f3ae25e837cc",
+                "name": "CheckScan",
+                "type": "Function Caller"
+              }
+            ],
+            "description": "The main function that is the entry point of the script and calls the functions in a order.\nOnly use standard headers. Never include another node's file."
+          },
+          "measured": {
+            "width": 240,
+            "height": 111
+          },
+          "selected": false,
+          "dragging": false
+        }
+      ],
+      "edges": [
+        {
+          "source": "fn1",
+          "sourceHandle": "65d96366-a3b3-48d5-87eb-1282bbdb1623",
+          "target": "fn3",
+          "targetHandle": "99911255-e8f5-41a0-ae06-281d2c644239",
+          "id": "xy-edge__fn165d96366-a3b3-48d5-87eb-1282bbdb1623-fn399911255-e8f5-41a0-ae06-281d2c644239"
+        },
+        {
+          "source": "fn3",
+          "sourceHandle": "900ff80a-8f32-4d6d-aa05-fc8eed53ec03",
+          "target": "branch6",
+          "targetHandle": "Branch-6-condition",
+          "id": "xy-edge__fn3900ff80a-8f32-4d6d-aa05-fc8eed53ec03-branch6Branch-6-condition"
+        },
+        {
+          "source": "branch6",
+          "sourceHandle": "Branch-6-true",
+          "target": "fn5",
+          "targetHandle": "Fn-5-inp",
+          "id": "xy-edge__branch6Branch-6-true-fn5Fn-5-inp"
+        },
+        {
+          "source": "fn4",
+          "sourceHandle": "51522d6e-3f66-4d9e-a7c1-e1077145fa7e",
+          "target": "fn5",
+          "targetHandle": "Fn-5-inp",
+          "id": "xy-edge__fn451522d6e-3f66-4d9e-a7c1-e1077145fa7e-fn5Fn-5-inp"
+        },
+        {
+          "source": "fn4",
+          "sourceHandle": "11109e42-2e91-4fb3-8355-ca3b9e20818e",
+          "target": "fn3",
+          "targetHandle": "f2db86d5-32eb-47ae-921e-47bd1c6fb6f3",
+          "id": "xy-edge__fn411109e42-2e91-4fb3-8355-ca3b9e20818e-fn3f2db86d5-32eb-47ae-921e-47bd1c6fb6f3"
+        },
+        {
+          "source": "branch6",
+          "sourceHandle": "Branch-6-true",
+          "target": "fn5",
+          "targetHandle": "1ac16829-c389-4ec2-b6e8-1343ac770b3a",
+          "id": "xy-edge__branch6Branch-6-true-fn51ac16829-c389-4ec2-b6e8-1343ac770b3a"
+        },
+        {
+          "source": "fn4",
+          "sourceHandle": "11109e42-2e91-4fb3-8355-ca3b9e20818e",
+          "target": "fn5",
+          "targetHandle": "1ac16829-c389-4ec2-b6e8-1343ac770b3a",
+          "id": "xy-edge__fn411109e42-2e91-4fb3-8355-ca3b9e20818e-fn51ac16829-c389-4ec2-b6e8-1343ac770b3a"
+        },
+        {
+          "source": "fn6",
+          "sourceHandle": "Fn-6-oup",
+          "target": "fn1",
+          "targetHandle": "36b43ced-aab9-4e0e-b059-f7e4d150cacf",
+          "id": "xy-edge__fn6Fn-6-oup-fn136b43ced-aab9-4e0e-b059-f7e4d150cacf"
+        },
+        {
+          "source": "fn6",
+          "sourceHandle": "Fn-6-oup",
+          "target": "fn1",
+          "targetHandle": "6ac25f9f-ac89-4219-807f-11dc0734d5d6",
+          "id": "xy-edge__fn6Fn-6-oup-fn16ac25f9f-ac89-4219-807f-11dc0734d5d6"
+        },
+        {
+          "source": "fn6",
+          "sourceHandle": "e6b0526c-e417-4e1a-ae98-a7e28bfe140f",
+          "target": "fn3",
+          "targetHandle": "fc419eca-4516-45df-9a91-f6827c917f57",
+          "id": "xy-edge__fn6e6b0526c-e417-4e1a-ae98-a7e28bfe140f-fn3fc419eca-4516-45df-9a91-f6827c917f57"
+        },
+        {
+          "source": "fn6",
+          "sourceHandle": "1715364c-d674-446e-89c6-f3ae25e837cc",
+          "target": "branch6",
+          "targetHandle": "Branch-6-condition",
+          "id": "xy-edge__fn61715364c-d674-446e-89c6-f3ae25e837cc-branch6Branch-6-condition"
+        }
+      ]
+    }
+  ]
+}
