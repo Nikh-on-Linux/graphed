@@ -14,7 +14,7 @@ const executeGenerationStep = async ({ payload, step, generatedByNodeId, emitPro
         label: step.node.label,
         prompt,
     });
-    const adapater = (0, ollama_adapter_1.createOllamaGenerator)({ model: "gpt-oss:20b" });
+    const adapater = (0, ollama_adapter_1.createOllamaGenerator)({ model: "gpt-oss:20b", baseUrl: "ht" });
     const code = await adapater(prompt);
     console.log(code);
     return {

@@ -27,15 +27,10 @@ import {
   ComponentIcon,
   FunctionSquareIcon,
   WorkflowSquare07Icon,
+  XVariableSquareFreeIcons,
 } from "@hugeicons/core-free-icons"
 import { ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from "../ui/context-menu"
 
-/**
- * A lightweight FlowEditor that manages its own nodes and edges state.
- * It re‑uses the same node components and styling used in the full editor.
- * Complex logic such as persistence, graph generation, and store interactions
- * have been omitted to keep this component focused on the UI.
- */
 export function FlowEditorBase() {
   const [nodes, setNodes] = useState<Node[]>([])
   const [edges, setEdges] = useState<Edge[]>([])
@@ -103,7 +98,7 @@ export function FlowEditorBase() {
           y: (bounds.height / 2 - bounds.top) / window.innerHeight,
         }
       : { x: 0, y: 0 }
-    // Use existing add functions for simplicity
+
     type === "function" ? addFunctionNode() : addBranchNode()
   }
 
@@ -139,7 +134,7 @@ export function FlowEditorBase() {
                 Condition
               </Button>
               <Button onClick={addBranchNode} variant="outline">
-                <HugeiconsIcon icon={WorkflowSquare07Icon} strokeWidth={2.5} />
+                <HugeiconsIcon icon={XVariableSquareFreeIcons} strokeWidth={2.5} />
                 Variable
               </Button>
             </Panel>
@@ -155,11 +150,15 @@ export function FlowEditorBase() {
               <ContextMenuGroup>
                 <ContextMenuItem onClick={addFunctionNode}>
                   <HugeiconsIcon icon={FunctionSquareIcon} strokeWidth={1.2} />
-                  Function
+                  Block
                 </ContextMenuItem>
                 <ContextMenuItem onClick={addBranchNode}>
                   <HugeiconsIcon icon={WorkflowSquare07Icon} strokeWidth={1.2} />
-                  Branch
+                  Condition
+                </ContextMenuItem>
+                <ContextMenuItem onClick={addBranchNode}>
+                  <HugeiconsIcon icon={XVariableSquareFreeIcons} strokeWidth={1.2} />
+                  Variable
                 </ContextMenuItem>
               </ContextMenuGroup>
             </ContextMenuSubContent>
