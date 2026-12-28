@@ -18,8 +18,8 @@
         {
           "id": "fn1",
           "position": {
-            "x": 1565.6557111716456,
-            "y": 39.006635723817624
+            "x": 1525.212550331434,
+            "y": -8.441393977563678
           },
           "type": "functionNode",
           "data": {
@@ -50,8 +50,8 @@
         {
           "id": "fn3",
           "position": {
-            "x": 1843.5808901104683,
-            "y": 103.92059185309748
+            "x": 1809.3131067705676,
+            "y": 64.19178402710492
           },
           "type": "functionNode",
           "data": {
@@ -86,14 +86,14 @@
             "width": 240,
             "height": 135
           },
-          "selected": false,
+          "selected": true,
           "dragging": false
         },
         {
           "id": "fn4",
           "position": {
-            "x": 1558.2634903683847,
-            "y": 334.0655956262321
+            "x": 1405.4228972356884,
+            "y": 290.8378824524684
           },
           "type": "functionNode",
           "data": {
@@ -118,8 +118,8 @@
         {
           "id": "fn5",
           "position": {
-            "x": 2351.733496077195,
-            "y": 283.98464852035085
+            "x": 2311.2985904523334,
+            "y": 331.7087529598811
           },
           "type": "functionNode",
           "data": {
@@ -150,8 +150,8 @@
         {
           "id": "branch6",
           "position": {
-            "x": 2112.182430372834,
-            "y": 201.94271381107794
+            "x": 2067.8213495395066,
+            "y": 170.2997021761204
           },
           "type": "branchNode",
           "data": {
@@ -232,77 +232,88 @@
           "sourceHandle": "65d96366-a3b3-48d5-87eb-1282bbdb1623",
           "target": "fn3",
           "targetHandle": "99911255-e8f5-41a0-ae06-281d2c644239",
-          "id": "xy-edge__fn165d96366-a3b3-48d5-87eb-1282bbdb1623-fn399911255-e8f5-41a0-ae06-281d2c644239"
+          "id": "xy-edge__fn165d96366-a3b3-48d5-87eb-1282bbdb1623-fn399911255-e8f5-41a0-ae06-281d2c644239",
+          "selected": false
         },
         {
           "source": "fn3",
           "sourceHandle": "900ff80a-8f32-4d6d-aa05-fc8eed53ec03",
           "target": "branch6",
           "targetHandle": "Branch-6-condition",
-          "id": "xy-edge__fn3900ff80a-8f32-4d6d-aa05-fc8eed53ec03-branch6Branch-6-condition"
+          "id": "xy-edge__fn3900ff80a-8f32-4d6d-aa05-fc8eed53ec03-branch6Branch-6-condition",
+          "selected": false
         },
         {
           "source": "branch6",
           "sourceHandle": "Branch-6-true",
           "target": "fn5",
           "targetHandle": "Fn-5-inp",
-          "id": "xy-edge__branch6Branch-6-true-fn5Fn-5-inp"
+          "id": "xy-edge__branch6Branch-6-true-fn5Fn-5-inp",
+          "selected": false
         },
         {
           "source": "fn4",
           "sourceHandle": "51522d6e-3f66-4d9e-a7c1-e1077145fa7e",
           "target": "fn5",
           "targetHandle": "Fn-5-inp",
-          "id": "xy-edge__fn451522d6e-3f66-4d9e-a7c1-e1077145fa7e-fn5Fn-5-inp"
+          "id": "xy-edge__fn451522d6e-3f66-4d9e-a7c1-e1077145fa7e-fn5Fn-5-inp",
+          "selected": false
         },
         {
           "source": "fn4",
           "sourceHandle": "11109e42-2e91-4fb3-8355-ca3b9e20818e",
           "target": "fn3",
           "targetHandle": "f2db86d5-32eb-47ae-921e-47bd1c6fb6f3",
-          "id": "xy-edge__fn411109e42-2e91-4fb3-8355-ca3b9e20818e-fn3f2db86d5-32eb-47ae-921e-47bd1c6fb6f3"
+          "id": "xy-edge__fn411109e42-2e91-4fb3-8355-ca3b9e20818e-fn3f2db86d5-32eb-47ae-921e-47bd1c6fb6f3",
+          "selected": false
         },
         {
           "source": "branch6",
           "sourceHandle": "Branch-6-true",
           "target": "fn5",
           "targetHandle": "1ac16829-c389-4ec2-b6e8-1343ac770b3a",
-          "id": "xy-edge__branch6Branch-6-true-fn51ac16829-c389-4ec2-b6e8-1343ac770b3a"
+          "id": "xy-edge__branch6Branch-6-true-fn51ac16829-c389-4ec2-b6e8-1343ac770b3a",
+          "selected": false
         },
         {
           "source": "fn4",
           "sourceHandle": "11109e42-2e91-4fb3-8355-ca3b9e20818e",
           "target": "fn5",
           "targetHandle": "1ac16829-c389-4ec2-b6e8-1343ac770b3a",
-          "id": "xy-edge__fn411109e42-2e91-4fb3-8355-ca3b9e20818e-fn51ac16829-c389-4ec2-b6e8-1343ac770b3a"
+          "id": "xy-edge__fn411109e42-2e91-4fb3-8355-ca3b9e20818e-fn51ac16829-c389-4ec2-b6e8-1343ac770b3a",
+          "selected": false
         },
         {
           "source": "fn6",
           "sourceHandle": "Fn-6-oup",
           "target": "fn1",
           "targetHandle": "36b43ced-aab9-4e0e-b059-f7e4d150cacf",
-          "id": "xy-edge__fn6Fn-6-oup-fn136b43ced-aab9-4e0e-b059-f7e4d150cacf"
+          "id": "xy-edge__fn6Fn-6-oup-fn136b43ced-aab9-4e0e-b059-f7e4d150cacf",
+          "selected": false
         },
         {
           "source": "fn6",
           "sourceHandle": "Fn-6-oup",
           "target": "fn1",
           "targetHandle": "6ac25f9f-ac89-4219-807f-11dc0734d5d6",
-          "id": "xy-edge__fn6Fn-6-oup-fn16ac25f9f-ac89-4219-807f-11dc0734d5d6"
+          "id": "xy-edge__fn6Fn-6-oup-fn16ac25f9f-ac89-4219-807f-11dc0734d5d6",
+          "selected": false
         },
         {
           "source": "fn6",
           "sourceHandle": "e6b0526c-e417-4e1a-ae98-a7e28bfe140f",
           "target": "fn3",
           "targetHandle": "fc419eca-4516-45df-9a91-f6827c917f57",
-          "id": "xy-edge__fn6e6b0526c-e417-4e1a-ae98-a7e28bfe140f-fn3fc419eca-4516-45df-9a91-f6827c917f57"
+          "id": "xy-edge__fn6e6b0526c-e417-4e1a-ae98-a7e28bfe140f-fn3fc419eca-4516-45df-9a91-f6827c917f57",
+          "selected": false
         },
         {
           "source": "fn6",
           "sourceHandle": "1715364c-d674-446e-89c6-f3ae25e837cc",
           "target": "branch6",
           "targetHandle": "Branch-6-condition",
-          "id": "xy-edge__fn61715364c-d674-446e-89c6-f3ae25e837cc-branch6Branch-6-condition"
+          "id": "xy-edge__fn61715364c-d674-446e-89c6-f3ae25e837cc-branch6Branch-6-condition",
+          "selected": false
         }
       ]
     }

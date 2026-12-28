@@ -1,4 +1,4 @@
-
+"use client"
 import React, { useEffect, useRef, useState } from "react"
 import { useStore } from "zustand"
 import { AnimatePresence, motion } from "framer-motion"
@@ -56,6 +56,7 @@ import { useFlowEditorStore } from "@/lib/stores/floweditor.store.lib"
 import { removeFunctionGroupStore } from "@/lib/registry/functiongroup.registry.lib";
 import { Button } from "../ui/button"
 import { cn } from "cn"
+import { useRouter } from "next/navigation"
 import type { FunctionGroupProps } from "@/lib/types/functiongroup.type.lib";
 import { Textarea } from "../ui/textarea";
 import { toast } from "sonner";
@@ -143,6 +144,8 @@ function FunctionGroup({
     toast.success("Function group context saved")
     setIsContextOpen(false)
   }
+
+  const router = useRouter();
 
   return (
     <Collapsible
@@ -249,8 +252,9 @@ function FunctionGroup({
               return (
                 <SidebarMenuSubItem key={node.id} className="w-full">
                   <SidebarMenuSubButton
-                    className="w-full group/nodelist"
+                    className="w-full group/nodelist select-none"
                     title={node.data.label || "Untitled node"}
+                    onDoubleClick={()=>router.push("/app/floweditor")}
                   >
                     {node.type == "functionNode" ? (
                       <HugeiconsIcon
