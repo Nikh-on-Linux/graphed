@@ -19,6 +19,8 @@ import {
 } from "@xyflow/react"
 import FunctionNode from "../nodes/function.node.component"
 import BranchNode from "../nodes/branch.node.component"
+import StartNode from "../nodes/start.node.component"
+import EndNode from "../nodes/end.node.component"
 import { Button } from "../ui/button"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -32,12 +34,28 @@ import {
 import { ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from "../ui/context-menu"
 
 export function FlowEditorBase() {
-  const [nodes, setNodes] = useState<Node[]>([])
+  // Initialize with a start and end node by default
+  const [nodes, setNodes] = useState<Node[]>([
+    {
+      id: "start",
+      type: "startNode",
+      position: { x: 100, y: 50 },
+      data: { label: "Start", isProtected: true },
+    },
+    {
+      id: "end",
+      type: "endNode",
+      position: { x: 300, y: 50 },
+      data: { label: "End", isProtected: true },
+    },
+  ])
   const [edges, setEdges] = useState<Edge[]>([])
 
   const nodeTypes = {
     functionNode: FunctionNode,
     branchNode: BranchNode,
+    startNode: StartNode,
+    endNode: EndNode,
   }
 
   const onNodesChange = useCallback((changes: NodeChange[]) => {
@@ -49,8 +67,16 @@ export function FlowEditorBase() {
   }, [])
 
   const onConnect = useCallback((params: Connection) => {
+    // Prevent multiple outgoing edges from the start node
+    if (params.source === "start") {
+      const existing = edges.find((e) => e.source === "start")
+      if (existing) {
+        console.warn("Start node can only have one outgoing edge.")
+        return
+      }
+    }
     setEdges((eds) => addEdge(params, eds))
-  }, [])
+  }, [edges])
 
   const onEdgeDoubleClick = useCallback((_: any, edge: Edge) => {
     setEdges((eds) => eds.filter((e) => e.id !== edge.id))
