@@ -1,62 +1,64 @@
 "use client"
 
-import { useCallback, useState, useMemo } from "react"
+import { useCallback, useRef, useState } from "react"
 import {
-  addEdge,
   applyEdgeChanges,
   applyNodeChanges,
   Background,
   BackgroundVariant,
   Controls,
-  Edge,
   Panel,
   ReactFlow,
   useReactFlow,
-  type Connection,
+  type Edge,
   type EdgeChange,
   type Node,
   type NodeChange,
 } from "@xyflow/react"
-import FunctionNode from "../nodes/function.node.component"
-import BranchNode from "../nodes/branch.node.component"
-import StartNode from "../nodes/start.node.component"
-import EndNode from "../nodes/end.node.component"
-import { Button } from "../ui/button"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Add01FreeIcons,
-  ArrowDown03Icon,
-  ComponentIcon,
   FunctionSquareIcon,
   WorkflowSquare07Icon,
   XVariableSquareFreeIcons,
 } from "@hugeicons/core-free-icons"
-import { ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from "../ui/context-menu"
+import BlockNode from "../nodes/block.node.component"
+import ConditionNode from "../nodes/condition.node.component"
+import StartNode from "../nodes/start.node.component"
+import EndNode from "../nodes/end.node.component"
+import { defaultEdgeOptions, edgeTypes, useFlowRules } from "@/components/flow/rules.flow.component"
+import { Button } from "../ui/button"
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "../ui/context-menu"
+
+// Outside the component, so React Flow gets the same object every render
+const nodeTypes = {
+  blockNode: BlockNode,
+  conditionNode: ConditionNode,
+  startNode: StartNode,
+  endNode: EndNode,
+}
+
+const initialNodes: Node[] = [
+  { id: "start", type: "startNode", position: { x: 160, y: 48 }, data: { label: "Start" }, deletable: false },
+  { id: "end", type: "endNode", position: { x: 160, y: 384 }, data: { label: "End" }, deletable: false },
+]
 
 export function FlowEditorBase() {
-  // Initialize with a start and end node by default
-  const [nodes, setNodes] = useState<Node[]>([
-    {
-      id: "start",
-      type: "startNode",
-      position: { x: 100, y: 50 },
-      data: { label: "Start", isProtected: true },
-    },
-    {
-      id: "end",
-      type: "endNode",
-      position: { x: 300, y: 50 },
-      data: { label: "End", isProtected: true },
-    },
-  ])
+  const [nodes, setNodes] = useState<Node[]>(initialNodes)
   const [edges, setEdges] = useState<Edge[]>([])
-
-  const nodeTypes = {
-    functionNode: FunctionNode,
-    branchNode: BranchNode,
-    startNode: StartNode,
-    endNode: EndNode,
-  }
+  const { screenToFlowPosition } = useReactFlow()
+  const { onConnect, isValidConnection } = useFlowRules()
+  const wrapper = useRef<HTMLDivElement>(null)
+  const menuPoint = useRef({ x: 0, y: 0 })
 
   const onNodesChange = useCallback((changes: NodeChange[]) => {
     setNodes((nds) => applyNodeChanges(changes, nds))
@@ -66,107 +68,80 @@ export function FlowEditorBase() {
     setEdges((eds) => applyEdgeChanges(changes, eds))
   }, [])
 
-  const onConnect = useCallback((params: Connection) => {
-    // Prevent multiple outgoing edges from the start node
-    if (params.source === "start") {
-      const existing = edges.find((e) => e.source === "start")
-      if (existing) {
-        console.warn("Start node can only have one outgoing edge.")
-        return
-      }
-    }
-    setEdges((eds) => addEdge(params, eds))
-  }, [edges])
-
-  const onEdgeDoubleClick = useCallback((_: any, edge: Edge) => {
+  const onEdgeDoubleClick = useCallback((_: React.MouseEvent, edge: Edge) => {
     setEdges((eds) => eds.filter((e) => e.id !== edge.id))
   }, [])
 
-  const addFunctionNode = () => {
-    const newId = `fn${nodes.length + 1}`
-    const newNode: Node = {
-      id: newId,
-      type: "functionNode",
-      position: { x: 0, y: 0 },
-      data: {
-        label: `Function ${nodes.length + 1}`,
-        inputs: [{ id: `Fn-${nodes.length + 1}-inp`, type: "any", name: "input" }],
-        outputs: [{ id: `Fn-${nodes.length + 1}-oup`, type: "any", name: "output" }],
-      },
-    }
-    setNodes((nds) => [...nds, newNode])
+  const addNode = (type: "blockNode" | "conditionNode", at: { x: number; y: number }) => {
+    const id = crypto.randomUUID()
+    setNodes((nds) => {
+      const count = nds.filter((n) => n.type === type).length + 1
+      const isBlock = type === "blockNode"
+      return [...nds, {
+        id,
+        type,
+        position: screenToFlowPosition(at),
+        data: {
+          label: `${isBlock ? "Block" : "Condition"} ${count}`,
+          inputs: [],
+          outputs: [],
+        },
+      }]
+    })
   }
 
-  const addBranchNode = () => {
-    const newId = `branch${nodes.length + 1}`
-    const newNode: Node = {
-      id: newId,
-      type: "branchNode",
-      position: { x: 0, y: 0 },
-      data: {
-        label: `Branch ${nodes.length + 1}`,
-        inputs: [{ id: `Branch-${nodes.length + 1}-condition`, type: "boolean", name: "Condition" }],
-        outputs: [
-          { id: `Branch-${nodes.length + 1}-true`, type: "any", name: "True" },
-          { id: `Branch-${nodes.length + 1}-false`, type: "any", name: "False" },
-        ],
-      },
-    }
-    setNodes((nds) => [...nds, newNode])
-  }
-
-  const { screenToFlowPosition } = useReactFlow()
-  const addNodeAtCenter = (type: "function" | "branch") => {
-    const bounds = document.querySelector(".react-flow")?.getBoundingClientRect()
-    const center = bounds
-      ? {
-          x: (bounds.width / 2 - bounds.left) / window.innerWidth,
-          y: (bounds.height / 2 - bounds.top) / window.innerHeight,
-        }
-      : { x: 0, y: 0 }
-
-    type === "function" ? addFunctionNode() : addBranchNode()
+  const addAtCenter = (type: "blockNode" | "conditionNode") => {
+    const r = wrapper.current!.getBoundingClientRect()
+    addNode(type, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
   }
 
   return (
-    <div className="h-screen w-full">
+    <div ref={wrapper} className="h-screen w-full">
       <ContextMenu>
         <ContextMenuTrigger>
           <ReactFlow
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            defaultEdgeOptions={defaultEdgeOptions}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
+            isValidConnection={isValidConnection}
             onEdgeDoubleClick={onEdgeDoubleClick}
+            onPaneContextMenu={(e) => { menuPoint.current = { x: e.clientX, y: e.clientY } }}
+            deleteKeyCode={["Backspace", "Delete"]}
+            snapToGrid
+            snapGrid={[16, 16]}
             selectionOnDrag
-            panOnScroll={true}
+            panOnScroll
             zoomOnScroll={false}
-            zoomOnPinch={true}
+            zoomOnPinch
             panOnDrag={[1]}
             fitView
-            className="react-flow"
+            fitViewOptions={{ maxZoom: 1 }}
           >
             <Background variant={BackgroundVariant.Dots} />
             <Controls />
-            <Panel position="top-right" className="flex flex-row items-center justify-center gap-3">
-              <Button onClick={addFunctionNode} variant="outline">
+            <Panel position="top-right" className="flex items-center gap-3">
+              <Button onClick={() => addAtCenter("blockNode")} variant="outline">
                 <HugeiconsIcon icon={FunctionSquareIcon} strokeWidth={2.5} />
                 Block
               </Button>
-              <Button onClick={addBranchNode} variant="outline">
+              <Button onClick={() => addAtCenter("conditionNode")} variant="outline">
                 <HugeiconsIcon icon={WorkflowSquare07Icon} strokeWidth={2.5} />
                 Condition
               </Button>
-              <Button onClick={addBranchNode} variant="outline">
+              {/* Variables belong in a side panel, not on the canvas */}
+              <Button variant="outline" disabled>
                 <HugeiconsIcon icon={XVariableSquareFreeIcons} strokeWidth={2.5} />
                 Variable
               </Button>
             </Panel>
           </ReactFlow>
         </ContextMenuTrigger>
-        <ContextMenuContent className=" cursor-default select-none">
+        <ContextMenuContent className="cursor-default select-none">
           <ContextMenuSub>
             <ContextMenuSubTrigger>
               <HugeiconsIcon icon={Add01FreeIcons} />
@@ -174,17 +149,13 @@ export function FlowEditorBase() {
             </ContextMenuSubTrigger>
             <ContextMenuSubContent>
               <ContextMenuGroup>
-                <ContextMenuItem onClick={addFunctionNode}>
+                <ContextMenuItem onClick={() => addNode("blockNode", menuPoint.current)}>
                   <HugeiconsIcon icon={FunctionSquareIcon} strokeWidth={1.2} />
                   Block
                 </ContextMenuItem>
-                <ContextMenuItem onClick={addBranchNode}>
+                <ContextMenuItem onClick={() => addNode("conditionNode", menuPoint.current)}>
                   <HugeiconsIcon icon={WorkflowSquare07Icon} strokeWidth={1.2} />
                   Condition
-                </ContextMenuItem>
-                <ContextMenuItem onClick={addBranchNode}>
-                  <HugeiconsIcon icon={XVariableSquareFreeIcons} strokeWidth={1.2} />
-                  Variable
                 </ContextMenuItem>
               </ContextMenuGroup>
             </ContextMenuSubContent>
