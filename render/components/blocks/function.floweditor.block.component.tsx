@@ -96,7 +96,7 @@ export function FlowEditorBase() {
   }
 
   return (
-    <div ref={wrapper} className="h-screen w-full">
+    <div ref={wrapper} className="h-full min-h-0 w-full min-w-0">
       <ContextMenu>
         <ContextMenuTrigger>
           <ReactFlow

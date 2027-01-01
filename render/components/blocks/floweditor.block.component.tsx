@@ -68,7 +68,7 @@ export function FlowEditor() {
     return clearSelection();
   }, [])
   if (!activeProjectId && !activeFunctionGroupId) {
-    return <div className="h-screen w-full" />;
+    return <div className="h-full min-h-0 w-full min-w-0" />;
   }
 
   return (
@@ -425,7 +425,7 @@ function FlowEditorCanvas({
   };
 
   return (
-    <div ref={flowRef} className="h-screen w-full">
+    <div ref={flowRef} className="h-full min-h-0 w-full min-w-0">
       <ContextMenu>
         <ContextMenuTrigger>
           <ReactFlow

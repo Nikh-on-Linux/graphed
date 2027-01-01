@@ -5,9 +5,6 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
-import { useSidePanelStore } from "@/lib/stores/sidepanel.store.lib";
 import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
@@ -21,7 +18,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const isOpen = useSidePanelStore((s)=>s.isOpen);
   return (
     <html
       lang="en"
@@ -30,18 +26,10 @@ export default function RootLayout({
     >
       <body className="dark w-full h-full" >
         <ThemeProvider>
-          <SidebarProvider defaultOpen={false} open={isOpen}
-          style={
-            {
-              "--sidebar-width": "350px",
-            } as React.CSSProperties
-          }
-          >
-            <TooltipProvider>
-              {children}
-              <Toaster richColors />
-            </TooltipProvider>
-          </SidebarProvider>
+          <TooltipProvider>
+            {children}
+            <Toaster richColors />
+          </TooltipProvider>
         </ThemeProvider>
       </body>
     </html >
